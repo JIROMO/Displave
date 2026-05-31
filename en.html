@@ -1,277 +1,757 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Displave — Window Layout Manager for macOS</title>
-  <link rel="icon" href="favicon.ico" sizes="any" />
-  <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32" />
-  <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Displave — Window Layout Manager for macOS</title>
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    :root {
-      --bg: #0f0f0f;
-      --bg-2: #181818;
-      --bg-3: #222222;
-      --fg: #f0f0f0;
-      --fg-muted: #888;
-      --fg-subtle: #555;
-      --border: #2a2a2a;
-      --radius: 14px;
-      --radius-sm: 8px;
-    }
+      :root {
+        --bg: #0f0f0f;
+        --bg-2: #181818;
+        --bg-3: #222222;
+        --fg: #f0f0f0;
+        --fg-muted: #888;
+        --fg-subtle: #555;
+        --border: #2a2a2a;
+        --radius: 14px;
+        --radius-sm: 8px;
+      }
 
-    html { scroll-behavior: smooth; }
+      html {
+        scroll-behavior: smooth;
+      }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      -webkit-font-smoothing: antialiased;
-      line-height: 1.6;
-    }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+          sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.6;
+      }
 
-    .nav-header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 40px;
-      height: 56px;
-      background: rgba(15,15,15,0.85);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-    }
+      .nav-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        height: 56px;
+        background: rgba(15, 15, 15, 0.85);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+      }
 
-    .nav-logo img { height: 18px; display: block; filter: invert(1); }
-    .nav-center { display: flex; gap: 28px; list-style: none; }
-    .nav-center a { font-size: 14px; color: var(--fg-muted); text-decoration: none !important; border-bottom: none !important; letter-spacing: -0.01em; transition: color 0.15s; }
-    .nav-center a:hover { color: var(--fg); }
-    .nav-right { display: flex; align-items: center; gap: 12px; }
-    .lang-link { font-size: 13px; color: var(--fg-subtle); text-decoration: none !important; border-bottom: none !important; transition: color 0.15s; }
-    .lang-link:hover { color: var(--fg); }
-    .btn-nav { font-size: 13px; font-weight: 500; color: #0f0f0f; background: var(--fg); padding: 7px 16px; border-radius: 100px; text-decoration: none !important; border-bottom: none !important; transition: opacity 0.15s; }
-    .btn-nav:hover { opacity: 0.8; }
+      .nav-logo img {
+        height: 18px;
+        display: block;
+        filter: invert(1);
+      }
+      .nav-center {
+        display: flex;
+        gap: 28px;
+        list-style: none;
+      }
+      .nav-center a {
+        font-size: 14px;
+        color: var(--fg-muted);
+        text-decoration: none !important;
+        border-bottom: none !important;
+        letter-spacing: -0.01em;
+        transition: color 0.15s;
+      }
+      .nav-center a:hover {
+        color: var(--fg);
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .lang-link {
+        font-size: 13px;
+        color: var(--fg-subtle);
+        text-decoration: none !important;
+        border-bottom: none !important;
+        transition: color 0.15s;
+      }
+      .lang-link:hover {
+        color: var(--fg);
+      }
+      .btn-nav {
+        font-size: 13px;
+        font-weight: 500;
+        color: #0f0f0f;
+        background: var(--fg);
+        padding: 7px 16px;
+        border-radius: 100px;
+        text-decoration: none !important;
+        border-bottom: none !important;
+        transition: opacity 0.15s;
+      }
+      .btn-nav:hover {
+        opacity: 0.8;
+      }
 
-    .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 120px 24px 96px; max-width: 720px; margin: 0 auto; }
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 120px 24px 96px;
+        max-width: 720px;
+        margin: 0 auto;
+      }
 
-    .hero h1 {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
-      font-size: clamp(40px, 7vw, 68px);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.08;
-      margin-bottom: 24px;
-      color: var(--fg);
-    }
+      .hero h1 {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+          sans-serif;
+        font-size: clamp(40px, 7vw, 68px);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1.08;
+        margin-bottom: 24px;
+        color: var(--fg);
+      }
 
-    .hero p { font-size: 18px; color: var(--fg-muted); max-width: 480px; letter-spacing: -0.01em; line-height: 1.6; margin-bottom: 44px; }
-    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+      .hero p {
+        font-size: 18px;
+        color: var(--fg-muted);
+        max-width: 480px;
+        letter-spacing: -0.01em;
+        line-height: 1.6;
+        margin-bottom: 44px;
+      }
+      .hero-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
 
-    .btn-primary { font-size: 14px; font-weight: 600; color: #0f0f0f; background: var(--fg); padding: 11px 24px; border-radius: 100px; text-decoration: none; letter-spacing: -0.01em; transition: opacity 0.15s; }
-    .btn-primary:hover { opacity: 0.8; }
-    .btn-secondary { font-size: 14px; font-weight: 500; color: var(--fg-muted); border: 1px solid var(--border); padding: 11px 24px; border-radius: 100px; text-decoration: none; letter-spacing: -0.01em; transition: border-color 0.15s, color 0.15s; }
-    .btn-secondary:hover { border-color: #555; color: var(--fg); }
-    .hero-meta { margin-top: 20px; font-size: 12px; color: var(--fg-subtle); letter-spacing: -0.01em; }
+      .btn-primary {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f0f0f;
+        background: var(--fg);
+        padding: 11px 24px;
+        border-radius: 100px;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+        transition: opacity 0.15s;
+      }
+      .btn-primary:hover {
+        opacity: 0.8;
+      }
+      .btn-secondary {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--fg-muted);
+        border: 1px solid var(--border);
+        padding: 11px 24px;
+        border-radius: 100px;
+        text-decoration: none;
+        letter-spacing: -0.01em;
+        transition:
+          border-color 0.15s,
+          color 0.15s;
+      }
+      .btn-secondary:hover {
+        border-color: #555;
+        color: var(--fg);
+      }
+      .hero-meta {
+        margin-top: 20px;
+        font-size: 12px;
+        color: var(--fg-subtle);
+        letter-spacing: -0.01em;
+      }
 
-    .icon-wrap { display: flex; justify-content: center; padding: 0 24px 88px; }
-    .app-icon { width: 128px; height: 128px; background: #1a1a1a; border-radius: 28px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
-    .app-icon svg { width: 80px; height: 80px; }
+      .icon-wrap {
+        display: flex;
+        justify-content: center;
+        padding: 0 24px 88px;
+      }
+      .app-icon {
+        width: 128px;
+        height: 128px;
+        background: #1a1a1a;
+        border-radius: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+      .app-icon svg {
+        width: 80px;
+        height: 80px;
+      }
 
-    .section { padding: 72px 24px; max-width: 960px; margin: 0 auto; }
-    .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-subtle); margin-bottom: 12px; }
-    .section-title { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif; font-size: clamp(24px, 3.5vw, 36px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 40px; color: var(--fg); }
-    .centered { text-align: center; }
+      .section {
+        padding: 72px 24px;
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .section-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--fg-subtle);
+        margin-bottom: 12px;
+      }
+      .section-title {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+          sans-serif;
+        font-size: clamp(24px, 3.5vw, 36px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+        margin-bottom: 40px;
+        color: var(--fg);
+      }
+      .centered {
+        text-align: center;
+      }
 
-    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-    .feature-card { background: var(--bg-2); padding: 28px 24px; }
-    .feature-icon { width: 32px; height: 32px; background: var(--bg-3); border-radius: 7px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; font-size: 16px; }
-    .feature-card h3 { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; color: var(--fg); }
-    .feature-card p { font-size: 13px; color: var(--fg-muted); line-height: 1.65; }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .feature-card {
+        background: var(--bg-2);
+        padding: 28px 24px;
+      }
+      .feature-icon {
+        width: 32px;
+        height: 32px;
+        background: var(--bg-3);
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+        font-size: 16px;
+      }
+      .feature-card h3 {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin-bottom: 6px;
+        color: var(--fg);
+      }
+      .feature-card p {
+        font-size: 13px;
+        color: var(--fg-muted);
+        line-height: 1.65;
+      }
 
-    .usage-section { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 72px 24px; }
-    .usage-inner { max-width: 760px; margin: 0 auto; }
-    .steps { display: flex; flex-direction: column; margin-top: 40px; }
-    .step { display: grid; grid-template-columns: 36px 1fr; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--border); }
-    .step:last-child { border-bottom: none; }
-    .step-num { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: var(--fg-subtle); padding-top: 3px; }
-    .step-body h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; color: var(--fg); }
-    .step-body p { font-size: 13px; color: var(--fg-muted); letter-spacing: -0.01em; line-height: 1.65; }
+      .usage-section {
+        background: var(--bg-2);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 72px 24px;
+      }
+      .usage-inner {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .steps {
+        display: flex;
+        flex-direction: column;
+        margin-top: 40px;
+      }
+      .step {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: 16px;
+        padding: 24px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .step:last-child {
+        border-bottom: none;
+      }
+      .step-num {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--fg-subtle);
+        padding-top: 3px;
+      }
+      .step-body h3 {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin-bottom: 6px;
+        color: var(--fg);
+      }
+      .step-body p {
+        font-size: 13px;
+        color: var(--fg-muted);
+        letter-spacing: -0.01em;
+        line-height: 1.65;
+      }
 
-    kbd { font-family: -apple-system, "SF Mono", "Menlo", monospace; font-size: 11px; background: var(--bg-3); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; color: var(--fg); }
+      kbd {
+        font-family: -apple-system, "SF Mono", "Menlo", monospace;
+        font-size: 11px;
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 2px 6px;
+        color: var(--fg);
+      }
 
-    .tip { display: flex; gap: 10px; background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-top: 10px; font-size: 12px; color: var(--fg-muted); line-height: 1.6; }
-    .tip-icon { flex-shrink: 0; }
+      .tip {
+        display: flex;
+        gap: 10px;
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 14px 16px;
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--fg-muted);
+        line-height: 1.6;
+      }
+      .tip-icon {
+        flex-shrink: 0;
+      }
 
-    .perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
-    .perm-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; background: var(--bg-3); }
-    .perm-card h4 { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 4px; color: var(--fg); }
-    .perm-card p { font-size: 12px; color: var(--fg-muted); line-height: 1.55; }
+      .perm-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .perm-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 16px;
+        background: var(--bg-3);
+      }
+      .perm-card h4 {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin-bottom: 4px;
+        color: var(--fg);
+      }
+      .perm-card p {
+        font-size: 12px;
+        color: var(--fg-muted);
+        line-height: 1.55;
+      }
 
-    .faq-list { display: flex; flex-direction: column; margin-top: 40px; border-top: 1px solid var(--border); }
-    .faq-item { padding: 20px 0; border-bottom: 1px solid var(--border); }
-    .faq-item h4 { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; color: var(--fg); }
-    .faq-item p { font-size: 13px; color: var(--fg-muted); line-height: 1.65; }
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        margin-top: 40px;
+        border-top: 1px solid var(--border);
+      }
+      .faq-item {
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .faq-item h4 {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin-bottom: 6px;
+        color: var(--fg);
+      }
+      .faq-item p {
+        font-size: 13px;
+        color: var(--fg-muted);
+        line-height: 1.65;
+      }
 
-    .req-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-    .req-tag { font-size: 12px; color: var(--fg-muted); background: var(--bg-3); border: 1px solid var(--border); padding: 4px 12px; border-radius: 100px; }
+      .req-tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .req-tag {
+        font-size: 12px;
+        color: var(--fg-muted);
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        padding: 4px 12px;
+        border-radius: 100px;
+      }
 
-    .cta-section { padding: 96px 24px; text-align: center; border-top: 1px solid var(--border); }
-    .cta-section h2 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif; font-size: clamp(24px, 4vw, 40px); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px; color: var(--fg); }
-    .cta-section p { font-size: 15px; color: var(--fg-muted); margin-bottom: 32px; }
-    .cta-meta { margin-top: 12px; font-size: 12px; color: var(--fg-subtle); }
+      .cta-section {
+        padding: 96px 24px;
+        text-align: center;
+        border-top: 1px solid var(--border);
+      }
+      .cta-section h2 {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+          sans-serif;
+        font-size: clamp(24px, 4vw, 40px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 12px;
+        color: var(--fg);
+      }
+      .cta-section p {
+        font-size: 15px;
+        color: var(--fg-muted);
+        margin-bottom: 32px;
+      }
+      .cta-meta {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--fg-subtle);
+      }
 
-    footer { border-top: 1px solid var(--border); padding: 24px 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    footer p { font-size: 12px; color: var(--fg-subtle); letter-spacing: -0.01em; }
-    .footer-links { display: flex; gap: 20px; }
-    .footer-links a { font-size: 12px; color: var(--fg-subtle); text-decoration: none !important; border-bottom: none !important; letter-spacing: -0.01em; transition: color 0.15s; }
-    .footer-links a:hover { color: var(--fg); }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 24px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      footer p {
+        font-size: 12px;
+        color: var(--fg-subtle);
+        letter-spacing: -0.01em;
+      }
+      .footer-links {
+        display: flex;
+        gap: 20px;
+      }
+      .footer-links a {
+        font-size: 12px;
+        color: var(--fg-subtle);
+        text-decoration: none !important;
+        border-bottom: none !important;
+        letter-spacing: -0.01em;
+        transition: color 0.15s;
+      }
+      .footer-links a:hover {
+        color: var(--fg);
+      }
 
-    @media (max-width: 600px) {
-      .nav-header { padding: 0 20px; }
-      .nav-center { display: none; }
-      footer { padding: 20px; }
-    }
-  </style>
-</head>
-<body>
+      @media (max-width: 600px) {
+        .nav-header {
+          padding: 0 20px;
+        }
+        .nav-center {
+          display: none;
+        }
+        footer {
+          padding: 20px;
+        }
+      }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-X1EVJLCW8N"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
 
-  <nav class="nav-header">
-    <a class="nav-logo" href="#"><img src="assets/logo.svg" alt="Displave" /></a>
-    <ul class="nav-center">
-      <li><a href="#features">Features</a></li>
-      <li><a href="#usage">Usage</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <div class="nav-right">
-      <a class="lang-link" href="https://displave.com">日本語</a>
-      <a class="btn-nav" href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg">Download</a>
+      gtag("config", "G-X1EVJLCW8N");
+    </script>
+  </head>
+  <body>
+    <nav class="nav-header">
+      <a class="nav-logo" href="#"
+        ><img src="assets/logo.svg" alt="Displave"
+      /></a>
+      <ul class="nav-center">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#usage">Usage</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <div class="nav-right">
+        <a class="lang-link" href="https://displave.com">日本語</a>
+        <a
+          class="btn-nav"
+          href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg"
+          >Download</a
+        >
+      </div>
+    </nav>
+
+    <section class="hero">
+      <h1>Your workspace,<br />one click away.</h1>
+      <p>
+        Displave saves and applies your window layout instantly. Switch between
+        work modes without rearranging windows every time.
+      </p>
+      <div class="hero-actions">
+        <a
+          class="btn-primary"
+          href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg"
+          >Download for Mac</a
+        >
+        <a class="btn-secondary" href="#usage">See how it works</a>
+      </div>
+      <p class="hero-meta">
+        macOS 13 Ventura or later &nbsp;·&nbsp; Apple Silicon
+      </p>
+    </section>
+
+    <div class="icon-wrap">
+      <div class="app-icon">
+        <svg
+          viewBox="0 0 500 500"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <rect x="80" y="80" width="155" height="145" rx="12" fill="white" />
+          <rect x="265" y="80" width="155" height="145" rx="12" fill="white" />
+          <rect x="80" y="275" width="340" height="145" rx="12" fill="#555" />
+        </svg>
+      </div>
     </div>
-  </nav>
 
-  <section class="hero">
-    <h1>Your workspace,<br>one click away.</h1>
-    <p>Displave saves and applies your window layout instantly. Switch between work modes without rearranging windows every time.</p>
-    <div class="hero-actions">
-      <a class="btn-primary" href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg">Download for Mac</a>
-      <a class="btn-secondary" href="#usage">See how it works</a>
-    </div>
-    <p class="hero-meta">macOS 13 Ventura or later &nbsp;·&nbsp; Apple Silicon</p>
-  </section>
-
-  <div class="icon-wrap">
-    <div class="app-icon">
-      <svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="80" y="80" width="155" height="145" rx="12" fill="white"/>
-        <rect x="265" y="80" width="155" height="145" rx="12" fill="white"/>
-        <rect x="80" y="275" width="340" height="145" rx="12" fill="#555"/>
-      </svg>
-    </div>
-  </div>
-
-  <section class="section" id="features">
-    <p class="section-label centered">Features</p>
-    <h2 class="section-title centered">Everything you need.</h2>
-    <div class="features-grid">
-      <div class="feature-card"><div class="feature-icon">⊞</div><h3>Save Any Layout</h3><p>Capture position and size of every open window with a single click.</p></div>
-      <div class="feature-card"><div class="feature-icon">↩</div><h3>Apply Instantly</h3><p>Select a layout and every window snaps back to exactly where you left it.</p></div>
-      <div class="feature-card"><div class="feature-icon">◫</div><h3>Window Ordering</h3><p>Preserves z-order — not just position and size, but the full stack.</p></div>
-      <div class="feature-card"><div class="feature-icon">⌘</div><h3>Keyboard Shortcut</h3><p>Press <kbd>⌘⇧S</kbd> to save without touching the mouse.</p></div>
-      <div class="feature-card"><div class="feature-icon">◑</div><h3>Multi-Display</h3><p>Tracks which display each window belongs to for accurate restoration.</p></div>
-      <div class="feature-card"><div class="feature-icon">↑</div><h3>Menu Bar Only</h3><p>No dock icon. Displave stays out of the way until you need it.</p></div>
-    </div>
-  </section>
-
-  <div class="usage-section" id="usage">
-    <div class="usage-inner">
-      <p class="section-label">Usage</p>
-      <h2 class="section-title" style="margin-bottom:0">From start to finish.</h2>
-      <div class="steps">
-        <div class="step">
-          <span class="step-num">01</span>
-          <div class="step-body">
-            <h3>Install</h3>
-            <p>Download the DMG, open it, and drag Displave to Applications. A Displave icon will appear in your menu bar.</p>
-            <div class="tip"><span class="tip-icon">ℹ</span><span>On first launch, a dialog will ask you to grant Accessibility permission. Click "Open System Settings" and enable Displave.</span></div>
-          </div>
+    <section class="section" id="features">
+      <p class="section-label centered">Features</p>
+      <h2 class="section-title centered">Everything you need.</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⊞</div>
+          <h3>Save Any Layout</h3>
+          <p>
+            Capture position and size of every open window with a single click.
+          </p>
         </div>
-        <div class="step">
-          <span class="step-num">02</span>
-          <div class="step-body">
-            <h3>Grant Accessibility Permission</h3>
-            <p>Displave needs Accessibility permission to read and move window positions.</p>
-            <div class="perm-grid">
-              <div class="perm-card"><h4>How to enable</h4><p>System Settings → Privacy & Security → Accessibility → toggle Displave on</p></div>
-              <div class="perm-card"><h4>What is collected</h4><p>Only window position, size, and app name. No screen content or personal data.</p></div>
+        <div class="feature-card">
+          <div class="feature-icon">↩</div>
+          <h3>Apply Instantly</h3>
+          <p>
+            Select a layout and every window snaps back to exactly where you
+            left it.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">◫</div>
+          <h3>Window Ordering</h3>
+          <p>
+            Preserves z-order — not just position and size, but the full stack.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⌘</div>
+          <h3>Keyboard Shortcut</h3>
+          <p>Press <kbd>⌘⇧S</kbd> to save without touching the mouse.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">◑</div>
+          <h3>Multi-Display</h3>
+          <p>
+            Tracks which display each window belongs to for accurate
+            restoration.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">↑</div>
+          <h3>Menu Bar Only</h3>
+          <p>No dock icon. Displave stays out of the way until you need it.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="usage-section" id="usage">
+      <div class="usage-inner">
+        <p class="section-label">Usage</p>
+        <h2 class="section-title" style="margin-bottom: 0">
+          From start to finish.
+        </h2>
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">01</span>
+            <div class="step-body">
+              <h3>Install</h3>
+              <p>
+                Download the DMG, open it, and drag Displave to Applications. A
+                Displave icon will appear in your menu bar.
+              </p>
+              <div class="tip">
+                <span class="tip-icon">ℹ</span
+                ><span
+                  >On first launch, a dialog will ask you to grant Accessibility
+                  permission. Click "Open System Settings" and enable
+                  Displave.</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">02</span>
+            <div class="step-body">
+              <h3>Grant Accessibility Permission</h3>
+              <p>
+                Displave needs Accessibility permission to read and move window
+                positions.
+              </p>
+              <div class="perm-grid">
+                <div class="perm-card">
+                  <h4>How to enable</h4>
+                  <p>
+                    System Settings → Privacy & Security → Accessibility →
+                    toggle Displave on
+                  </p>
+                </div>
+                <div class="perm-card">
+                  <h4>What is collected</h4>
+                  <p>
+                    Only window position, size, and app name. No screen content
+                    or personal data.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">03</span>
+            <div class="step-body">
+              <h3>Save the current layout</h3>
+              <p>
+                Arrange your windows, then click the Displave icon →
+                <strong>Save Layout</strong>. Or press <kbd>⌘⇧S</kbd>.
+              </p>
+              <div class="tip">
+                <span class="tip-icon">💡</span
+                ><span
+                  >Use descriptive names like "Coding", "Meeting", or "Writing"
+                  for easy switching.</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">04</span>
+            <div class="step-body">
+              <h3>Apply a layout</h3>
+              <p>
+                Click the menu bar icon, hover over a saved layout, and click
+                <strong>Apply</strong>. If an app isn't running, Displave
+                launches it automatically.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">05</span>
+            <div class="step-body">
+              <h3>Delete a layout</h3>
+              <p>
+                Hover over a layout and click <strong>Delete</strong>. A
+                confirmation dialog will appear.
+              </p>
             </div>
           </div>
         </div>
-        <div class="step">
-          <span class="step-num">03</span>
-          <div class="step-body">
-            <h3>Save the current layout</h3>
-            <p>Arrange your windows, then click the Displave icon → <strong>Save Layout</strong>. Or press <kbd>⌘⇧S</kbd>.</p>
-            <div class="tip"><span class="tip-icon">💡</span><span>Use descriptive names like "Coding", "Meeting", or "Writing" for easy switching.</span></div>
-          </div>
-        </div>
-        <div class="step">
-          <span class="step-num">04</span>
-          <div class="step-body">
-            <h3>Apply a layout</h3>
-            <p>Click the menu bar icon, hover over a saved layout, and click <strong>Apply</strong>. If an app isn't running, Displave launches it automatically.</p>
-          </div>
-        </div>
-        <div class="step">
-          <span class="step-num">05</span>
-          <div class="step-body">
-            <h3>Delete a layout</h3>
-            <p>Hover over a layout and click <strong>Delete</strong>. A confirmation dialog will appear.</p>
-          </div>
-        </div>
       </div>
     </div>
-  </div>
 
-  <section class="section" id="faq" style="max-width:760px">
-    <p class="section-label">FAQ</p>
-    <h2 class="section-title" style="margin-bottom:0">Common questions.</h2>
-    <div class="faq-list">
-      <div class="faq-item"><h4>Are layouts saved after I quit Displave?</h4><p>Yes. Layouts are persisted to disk and available again the next time you launch.</p></div>
-      <div class="faq-item"><h4>What if an app isn't open when I apply a layout?</h4><p>Displave launches it automatically, then positions its windows.</p></div>
-      <div class="faq-item"><h4>Does it work with apps like Slack that change their title?</h4><p>Yes. Displave identifies windows by app name, so dynamic titles aren't a problem.</p></div>
-      <div class="faq-item"><h4>Is an Intel build available?</h4><p>The current release is Apple Silicon only. Clone the repo and build from source for Intel.</p></div>
-      <div class="faq-item"><h4>How do I change the display language?</h4><p>Displave reads your macOS system language automatically — Japanese or English.</p></div>
-    </div>
-    <div style="margin-top:40px">
-      <p class="section-label">Requirements</p>
-      <div class="req-tags">
-        <span class="req-tag">macOS 13 Ventura or later</span>
-        <span class="req-tag">Apple Silicon</span>
-        <span class="req-tag">Accessibility permission</span>
+    <section class="section" id="faq" style="max-width: 760px">
+      <p class="section-label">FAQ</p>
+      <h2 class="section-title" style="margin-bottom: 0">Common questions.</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h4>Are layouts saved after I quit Displave?</h4>
+          <p>
+            Yes. Layouts are persisted to disk and available again the next time
+            you launch.
+          </p>
+        </div>
+        <div class="faq-item">
+          <h4>What if an app isn't open when I apply a layout?</h4>
+          <p>Displave launches it automatically, then positions its windows.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Does it work with apps like Slack that change their title?</h4>
+          <p>
+            Yes. Displave identifies windows by app name, so dynamic titles
+            aren't a problem.
+          </p>
+        </div>
+        <div class="faq-item">
+          <h4>Is an Intel build available?</h4>
+          <p>
+            The current release is Apple Silicon only. Clone the repo and build
+            from source for Intel.
+          </p>
+        </div>
+        <div class="faq-item">
+          <h4>How do I change the display language?</h4>
+          <p>
+            Displave reads your macOS system language automatically — Japanese
+            or English.
+          </p>
+        </div>
       </div>
-    </div>
-  </section>
+      <div style="margin-top: 40px">
+        <p class="section-label">Requirements</p>
+        <div class="req-tags">
+          <span class="req-tag">macOS 13 Ventura or later</span>
+          <span class="req-tag">Apple Silicon</span>
+          <span class="req-tag">Accessibility permission</span>
+        </div>
+      </div>
+    </section>
 
-  <section class="cta-section" id="download">
-    <h2>Ready to reclaim your workspace?</h2>
-    <p>Free download. No account required.</p>
-    <a class="btn-primary" href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg" style="font-size:15px;padding:13px 30px">Download Displave</a>
-    <p class="cta-meta">v0.1.0 &nbsp;·&nbsp; macOS &nbsp;·&nbsp; Apple Silicon</p>
-  </section>
+    <section class="cta-section" id="download">
+      <h2>Ready to reclaim your workspace?</h2>
+      <p>Free download. No account required.</p>
+      <a
+        class="btn-primary"
+        href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg"
+        style="font-size: 15px; padding: 13px 30px"
+        >Download Displave</a
+      >
+      <p class="cta-meta">
+        v0.1.0 &nbsp;·&nbsp; macOS &nbsp;·&nbsp; Apple Silicon
+      </p>
+    </section>
 
-  <footer>
-    <p>© JIROMO · Displave</p>
-    <nav class="footer-links">
-      <a href="https://github.com/JIROMO/Displave">GitHub</a>
-      <a href="#usage">Usage</a>
-      <a href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg">Download</a>
-      <a href="https://displave.com">日本語</a>
-    </nav>
-  </footer>
-
-</body>
+    <footer>
+      <p>© JIROMO · Displave</p>
+      <nav class="footer-links">
+        <a href="https://github.com/JIROMO/Displave">GitHub</a>
+        <a href="#usage">Usage</a>
+        <a
+          href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg"
+          >Download</a
+        >
+        <a href="https://displave.com">日本語</a>
+      </nav>
+    </footer>
+  </body>
 </html>

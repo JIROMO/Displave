@@ -9,7 +9,10 @@
     <link rel="icon" href="favicon-16x16.png" type="image/png" sizes="16x16" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gen-interface-jp@0.5.0/cdn/all.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/gen-interface-jp@0.5.0/cdn/all.css"
+    />
     <style>
       *,
       *::before,
@@ -37,8 +40,12 @@
 
       body {
         font-family:
-          "Gen Interface JP", -apple-system, BlinkMacSystemFont, "SF Pro Text",
-          "Helvetica Neue", sans-serif;
+          "Gen Interface JP",
+          -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Text",
+          "Helvetica Neue",
+          sans-serif;
         background: var(--bg);
         color: var(--fg);
         -webkit-font-smoothing: antialiased;
@@ -514,6 +521,20 @@
         }
       }
     </style>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-X1EVJLCW8N"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-X1EVJLCW8N");
+    </script>
   </head>
   <body>
     <nav class="nav-header">
