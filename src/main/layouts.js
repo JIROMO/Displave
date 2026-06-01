@@ -34,8 +34,31 @@ function deleteLayout(id) {
   return true;
 }
 
+function updateLayoutWindows(id, windows) {
+  const layouts = getLayouts();
+  const index = layouts.findIndex((l) => l.id === id);
+  if (index === -1) return null;
+
+  const nextLayout = {
+    ...layouts[index],
+    windows,
+    updatedAt: new Date().toISOString(),
+  };
+  const nextLayouts = [...layouts];
+  nextLayouts[index] = nextLayout;
+
+  store.set("layouts", nextLayouts);
+  return nextLayout;
+}
+
 function getLayout(id) {
   return getLayouts().find((l) => l.id === id);
 }
 
-module.exports = { getLayouts, saveLayout, deleteLayout, getLayout };
+module.exports = {
+  getLayouts,
+  saveLayout,
+  deleteLayout,
+  updateLayoutWindows,
+  getLayout,
+};

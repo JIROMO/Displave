@@ -33,17 +33,26 @@ tell application "System Events"
 end tell
 `;
 
+function escapeAppleScriptString(value) {
+  return String(value || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"');
+}
+
+function getWindowAppKey(win) {
+  return win.bundleId && win.bundleId !== "missing value"
+    ? win.bundleId
+    : win.appName;
+}
+
 // Build an AppleScript to apply saved positions/sizes for all windows of one app.
 // Matches by title first; falls back to index if the title has changed.
 function buildRestoreScript(appName, appWindows) {
-  const escapedApp = appName.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-
+  const escapedApp = escapeAppleScriptString(appName);
   // Position/size blocks per window
   const windowBlocks = appWindows
     .map((win, listIdx) => {
-      const escapedTitle = (win.windowTitle || "")
-        .replace(/\\/g, "\\\\")
-        .replace(/"/g, '\\"');
+      const escapedTitle = escapeAppleScriptString(win.windowTitle);
       return `
   -- Window ${listIdx + 1}: "${escapedTitle}"
   set targetWin to missing value
@@ -69,9 +78,7 @@ function buildRestoreScript(appName, appWindows) {
   );
   const zOrderBlocks = sortedByIndex
     .map((win) => {
-      const escapedTitle = (win.windowTitle || "")
-        .replace(/\\/g, "\\\\")
-        .replace(/"/g, '\\"');
+      const escapedTitle = escapeAppleScriptString(win.windowTitle);
       return `
   repeat with w in wins
     if name of w is "${escapedTitle}" then
@@ -95,11 +102,17 @@ end tell
 `;
 }
 
-function buildLaunchScript(appName, bundleId) {
-  if (bundleId && bundleId !== "missing value") {
-    return `tell application id "${bundleId}" to activate`;
-  }
-  const escaped = appName.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+function hasBundleId(win) {
+  return Boolean(win.bundleId && win.bundleId !== "missing value");
+}
+
+function buildLaunchByBundleScript(bundleId) {
+  const escaped = escapeAppleScriptString(bundleId);
+  return `tell application id "${escaped}" to activate`;
+}
+
+function buildLaunchByNameScript(appName) {
+  const escaped = escapeAppleScriptString(appName);
   return `tell application "${escaped}" to activate`;
 }
 
@@ -127,6 +140,48 @@ function getScreenIndex(x, y, displays) {
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function runAppleScriptWithRetry(script, delays = [0, 100, 200, 300]) {
+  let lastError = null;
+
+  for (const delay of delays) {
+    if (delay > 0) await sleep(delay);
+
+    try {
+      runAppleScript(script);
+      return true;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError;
+}
+
+function launchApp(win) {
+  if (hasBundleId(win)) {
+    try {
+      runAppleScript(buildLaunchByBundleScript(win.bundleId));
+      return { method: "bundleId", usedFallback: false };
+    } catch (bundleErr) {
+      try {
+        runAppleScript(buildLaunchByNameScript(win.appName));
+        return {
+          method: "appName",
+          usedFallback: true,
+          fallbackFrom: "bundleId",
+          fallbackError: bundleErr,
+        };
+      } catch (nameErr) {
+        nameErr.bundleError = bundleErr;
+        throw nameErr;
+      }
+    }
+  }
+
+  runAppleScript(buildLaunchByNameScript(win.appName));
+  return { method: "appName", usedFallback: false };
 }
 
 async function captureCurrentWindows() {
@@ -175,27 +230,89 @@ async function captureCurrentWindows() {
   }
 }
 
-async function restoreLayout(windows) {
+async function restoreLayout(windows, options = {}) {
   // Group by app — launch once, apply all windows together
   const appMap = new Map();
   for (const win of windows) {
-    const key =
-      win.bundleId && win.bundleId !== "missing value"
-        ? win.bundleId
-        : win.appName;
+    const key = getWindowAppKey(win);
     if (!appMap.has(key)) appMap.set(key, { win, windows: [] });
     appMap.get(key).windows.push(win);
   }
 
-  for (const [, { win: firstWin, windows: appWindows }] of appMap) {
+  const appEntries = [...appMap.values()];
+  const totalApps = appEntries.length;
+  const result = {
+    restoredApps: [],
+    fallbackApps: [],
+    skippedApps: [],
+    failedApps: [],
+  };
+
+  for (const [
+    index,
+    { win: firstWin, windows: appWindows },
+  ] of appEntries.entries()) {
+    const key = getWindowAppKey(firstWin);
+
+    options.onProgress?.({
+      appName: firstWin.appName,
+      index: index + 1,
+      total: totalApps,
+    });
+
+    let launchResult;
     try {
-      runAppleScript(buildLaunchScript(firstWin.appName, firstWin.bundleId));
-      await sleep(600);
-      runAppleScript(buildRestoreScript(firstWin.appName, appWindows));
+      launchResult = launchApp(firstWin);
     } catch (err) {
+      const skippedApp = {
+        key,
+        appName: firstWin.appName,
+        bundleId: firstWin.bundleId,
+        windowCount: appWindows.length,
+        reason: "launch_failed",
+      };
+      result.skippedApps.push(skippedApp);
+      options.onSkipped?.(skippedApp);
+      console.error(`Skipped ${firstWin.appName}:`, err.message);
+      continue;
+    }
+
+    if (launchResult.usedFallback) {
+      result.fallbackApps.push({
+        key,
+        appName: firstWin.appName,
+        bundleId: firstWin.bundleId,
+        windowCount: appWindows.length,
+        from: launchResult.fallbackFrom,
+        to: launchResult.method,
+      });
+    }
+
+    try {
+      await runAppleScriptWithRetry(
+        buildRestoreScript(firstWin.appName, appWindows),
+      );
+      result.restoredApps.push({
+        key,
+        appName: firstWin.appName,
+        bundleId: firstWin.bundleId,
+        windowCount: appWindows.length,
+        launchMethod: launchResult.method,
+      });
+    } catch (err) {
+      const failedApp = {
+        key,
+        appName: firstWin.appName,
+        bundleId: firstWin.bundleId,
+        windowCount: appWindows.length,
+        reason: "restore_failed",
+      };
+      result.failedApps.push(failedApp);
       console.error(`Failed to restore ${firstWin.appName}:`, err.message);
     }
   }
+
+  return result;
 }
 
-module.exports = { captureCurrentWindows, restoreLayout };
+module.exports = { captureCurrentWindows, restoreLayout, getWindowAppKey };

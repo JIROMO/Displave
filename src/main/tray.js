@@ -1,8 +1,17 @@
 const { Tray, Menu, nativeImage, app, dialog } = require("electron");
 const path = require("path");
 const { execSync } = require("child_process");
-const { getLayouts, saveLayout, deleteLayout } = require("./layouts");
-const { captureCurrentWindows, restoreLayout } = require("./windows");
+const {
+  getLayouts,
+  saveLayout,
+  deleteLayout,
+  updateLayoutWindows,
+} = require("./layouts");
+const {
+  captureCurrentWindows,
+  restoreLayout,
+  getWindowAppKey,
+} = require("./windows");
 const {
   checkAccessibilityPermission,
   requestAccessibilityPermission,
@@ -15,6 +24,16 @@ const t = {
   noLayouts: isJa ? "保存済みレイアウトなし" : "No saved layouts",
   apply: isJa ? "適用" : "Apply",
   delete: isJa ? "削除" : "Delete",
+  saving: isJa ? "保存中..." : "Saving...",
+  restoring: isJa ? "復元中..." : "Restoring...",
+  restoringLayout: (name) =>
+    isJa ? `「${name}」を復元中...` : `Restoring "${name}"...`,
+  restoringApp: (name, index, total) =>
+    isJa
+      ? `復元中... ${name} (${index}/${total})`
+      : `Restoring... ${name} (${index}/${total})`,
+  skippingApp: (name) =>
+    isJa ? `スキップ... ${name}` : `Skipping... ${name}`,
   checkPermissions: isJa ? "権限チェック" : "Check Permissions",
   quit: isJa ? "終了" : "Quit",
   inputPrompt: isJa ? "レイアウト名を入力" : "Enter layout name",
@@ -30,6 +49,14 @@ const t = {
     isJa
       ? `${n} 個のウィンドウを記録しました。`
       : `${n} window${n === 1 ? "" : "s"} captured.`,
+  prunedMsg: (name, n) =>
+    isJa
+      ? `「${name}」から見つからないアプリを削除しました`
+      : `Removed missing app${n === 1 ? "" : "s"} from "${name}"`,
+  prunedDetail: (names) =>
+    isJa
+      ? `次回からは復元対象に含めません: ${names}`
+      : `They will no longer be included next time: ${names}`,
   deleteConfirm: (name) =>
     isJa ? `「${name}」を削除しますか？` : `Delete "${name}"?`,
   deleteBtn: isJa ? "削除" : "Delete",
@@ -43,11 +70,15 @@ const t = {
 class TrayManager {
   constructor() {
     this.tray = null;
+    this.busyLabel = null;
   }
 
   init() {
     this.tray = new Tray(this.createIcon());
     this.tray.setToolTip("Displave");
+    this.tray.on("click", () => {
+      this.tray.popUpContextMenu();
+    });
     this.rebuildMenu();
   }
 
@@ -66,21 +97,39 @@ class TrayManager {
     this.tray?.setImage(this.createIcon());
   }
 
+  setBusy(label, title = label) {
+    this.busyLabel = label;
+    this.tray?.setTitle(title);
+    this.tray?.setToolTip(label);
+    this.rebuildMenu();
+  }
+
+  clearBusy() {
+    this.busyLabel = null;
+    this.tray?.setTitle("");
+    this.tray?.setToolTip("Displave");
+    this.rebuildMenu();
+  }
+
   rebuildMenu() {
     const layouts = getLayouts();
+    const isBusy = Boolean(this.busyLabel);
 
     const layoutItems =
       layouts.length > 0
         ? layouts.map((layout) => ({
             label: layout.name,
+            enabled: !isBusy,
             submenu: [
               {
                 label: t.apply,
+                enabled: !isBusy,
                 click: () => this.handleApply(layout),
               },
               { type: "separator" },
               {
                 label: t.delete,
+                enabled: !isBusy,
                 click: () => this.handleDelete(layout),
               },
             ],
@@ -90,9 +139,13 @@ class TrayManager {
     const menu = Menu.buildFromTemplate([
       { label: t.appName, enabled: false },
       { type: "separator" },
+      ...(isBusy
+        ? [{ label: this.busyLabel, enabled: false }, { type: "separator" }]
+        : []),
       {
         label: t.saveLayout,
         accelerator: "CmdOrCtrl+Shift+S",
+        enabled: !isBusy,
         click: () => this.handleSave(),
       },
       { type: "separator" },
@@ -100,6 +153,7 @@ class TrayManager {
       { type: "separator" },
       {
         label: t.checkPermissions,
+        enabled: !isBusy,
         click: () => this.handleCheckPermissions(),
       },
       { type: "separator" },
@@ -107,13 +161,11 @@ class TrayManager {
     ]);
 
     this.tray.setContextMenu(menu);
-
-    this.tray.on("click", () => {
-      this.tray.popUpContextMenu();
-    });
   }
 
   async handleSave() {
+    if (this.busyLabel) return;
+
     if (!checkAccessibilityPermission()) {
       requestAccessibilityPermission();
       return;
@@ -122,32 +174,110 @@ class TrayManager {
     const name = nativeInputDialog(t.inputPrompt, t.inputDefault);
     if (!name) return;
 
-    const windows = await captureCurrentWindows();
-    if (windows.length === 0) {
+    this.setBusy(t.saving);
+    try {
+      const windows = await captureCurrentWindows();
+      if (windows.length === 0) {
+        dialog.showMessageBoxSync({
+          type: "warning",
+          title: "Displave",
+          message: t.noWindowsMsg,
+          detail: t.noWindowsDetail,
+          buttons: [t.ok],
+        });
+        return;
+      }
+
+      saveLayout(name, windows);
+
       dialog.showMessageBoxSync({
-        type: "warning",
+        type: "info",
         title: "Displave",
-        message: t.noWindowsMsg,
-        detail: t.noWindowsDetail,
+        message: t.savedMsg(name),
+        detail: t.savedDetail(windows.length),
         buttons: [t.ok],
       });
-      return;
+    } finally {
+      this.clearBusy();
     }
-
-    saveLayout(name, windows);
-    this.rebuildMenu();
-
-    dialog.showMessageBoxSync({
-      type: "info",
-      title: "Displave",
-      message: t.savedMsg(name),
-      detail: t.savedDetail(windows.length),
-      buttons: [t.ok],
-    });
   }
 
   async handleApply(layout) {
-    await restoreLayout(layout.windows);
+    if (this.busyLabel) return;
+
+    if (!checkAccessibilityPermission()) {
+      requestAccessibilityPermission();
+      return;
+    }
+
+    let restoreResult = null;
+
+    this.setBusy(t.restoringLayout(layout.name), t.restoring);
+    try {
+      restoreResult = await restoreLayout(layout.windows, {
+        onProgress: ({ appName, index, total }) => {
+          this.setBusy(t.restoringApp(appName, index, total), t.restoring);
+        },
+        onSkipped: ({ appName }) => {
+          this.setBusy(t.skippingApp(appName), t.restoring);
+        },
+      });
+    } finally {
+      this.clearBusy();
+    }
+
+    const cleanup = this.updateLayoutAfterRestore(layout, restoreResult);
+    if (cleanup.removedApps.length > 0) {
+      dialog.showMessageBoxSync({
+        type: "warning",
+        title: "Displave",
+        message: t.prunedMsg(layout.name, cleanup.removedApps.length),
+        detail: t.prunedDetail(cleanup.removedApps.join(", ")),
+        buttons: [t.ok],
+      });
+    }
+  }
+
+  updateLayoutAfterRestore(layout, result) {
+    const removedKeys = new Set((result?.skippedApps || []).map((a) => a.key));
+    const fallbackKeys = new Set(
+      (result?.fallbackApps || []).map((a) => a.key),
+    );
+    const removedApps = [];
+    let changed = false;
+
+    if (removedKeys.size === 0 && fallbackKeys.size === 0) {
+      return { removedApps };
+    }
+
+    const nextWindows = [];
+    for (const win of layout.windows) {
+      const key = getWindowAppKey(win);
+
+      if (removedKeys.has(key)) {
+        if (!removedApps.includes(win.appName)) removedApps.push(win.appName);
+        changed = true;
+        continue;
+      }
+
+      if (fallbackKeys.has(key) && win.bundleId !== "missing value") {
+        nextWindows.push({ ...win, bundleId: "missing value" });
+        changed = true;
+      } else {
+        nextWindows.push(win);
+      }
+    }
+
+    if (changed) {
+      const updated = updateLayoutWindows(layout.id, nextWindows);
+      if (updated) {
+        layout.windows = updated.windows;
+        layout.updatedAt = updated.updatedAt;
+        this.rebuildMenu();
+      }
+    }
+
+    return { removedApps };
   }
 
   handleDelete(layout) {
