@@ -13,3 +13,11 @@ yarn-error.log*
 .vite/
 .claude
 .vscode
+.sf
+.build
+build/
+DerivedData/
+*.app/
+*.dSYM/
+xcuserdata/
+*.xcuserstate
