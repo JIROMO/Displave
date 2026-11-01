@@ -493,7 +493,7 @@
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="#docs">Docs</a></li>
       </ul>
-      <a class="nav-download" href="#download">Download</a>
+      <a class="nav-download" href="#download">Build from Source</a>
     </nav>
 
     <!-- HERO -->
@@ -505,7 +505,7 @@
         work modes without rearranging windows every time.
       </p>
       <div class="hero-actions">
-        <a class="btn-primary" href="#download">Download for Mac</a>
+        <a class="btn-primary" href="#download">Build for Mac</a>
         <a class="btn-secondary" href="#how-it-works">See how it works</a>
       </div>
       <p class="hero-meta">
@@ -553,26 +553,23 @@
         </div>
         <div class="feature-card">
           <div class="feature-icon">◫</div>
-          <h3>Window Ordering</h3>
+          <h3>Native Swift</h3>
           <p>
-            Preserves the z-order of your windows — not just position and size,
-            but the full stack.
+            Built with Swift and AppKit for a native macOS experience.
           </p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">⌘</div>
-          <h3>Keyboard Shortcut</h3>
+          <h3>Menu Shortcut</h3>
           <p>
-            Save your current layout with <code>⌘⇧S</code> without touching the
-            mouse.
+            Use <code>⌘⇧S</code> in the menu to save (not a global hotkey).
           </p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">◑</div>
-          <h3>Multi-Display</h3>
+          <h3>Japanese &amp; English</h3>
           <p>
-            Tracks which display each window belongs to so your layout is
-            accurate across screens.
+            Menus follow your preferred OS language: Japanese or English.
           </p>
         </div>
         <div class="feature-card">
@@ -647,9 +644,8 @@
         <div class="docs-card">
           <h4>Installation</h4>
           <p>
-            Download the DMG, drag Displave to Applications, and launch it.
-            Grant accessibility permission when prompted.
-          </p>
+            Build the Swift app with Xcode using the GitHub instructions. Copy Displave.app to Applications and launch it. Allow Accessibility and System Events automation when prompted.
+              </p>
         </div>
         <div class="docs-card">
           <h4>Permissions</h4>
@@ -659,7 +655,7 @@
           </p>
         </div>
         <div class="docs-card">
-          <h4>Keyboard Shortcut</h4>
+          <h4>Menu Shortcut</h4>
           <p>
             Press
             <code
@@ -691,7 +687,7 @@
         <p class="section-label" style="text-align: left">Requirements</p>
         <div class="req-list">
           <span class="req-tag">macOS 13 Ventura or later</span>
-          <span class="req-tag">Apple Silicon</span>
+          <span class="req-tag">Xcode (for building)</span>
           <span class="req-tag">Accessibility permission</span>
         </div>
       </div>
@@ -699,17 +695,18 @@
 
     <!-- CTA / DOWNLOAD -->
     <section class="cta-section" id="download">
+      <p>The Swift version restores open windows by app name and title. Reopening closed windows, restoring stacking order, and adapting to display changes are not supported. Existing v0.1.0 downloads are the old Electron version.</p>
       <h2>Ready to reclaim your workspace?</h2>
       <p>Free download. No account required.</p>
       <a
         class="btn-primary"
-        href="../dist/Displave-0.1.0-arm64.dmg"
+        href="https://github.com/JIROMO/Displave#development"
         style="font-size: 17px; padding: 16px 36px"
       >
-        Download Displave
+        Build Displave
       </a>
       <p style="margin-top: 16px; font-size: 13px; color: var(--fg-subtle)">
-        v0.1.0 &nbsp;·&nbsp; macOS &nbsp;·&nbsp; Apple Silicon
+        Swift / AppKit &nbsp;·&nbsp; macOS 13+ &nbsp;·&nbsp; Xcode
       </p>
     </section>
 

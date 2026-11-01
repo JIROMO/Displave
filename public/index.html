@@ -573,8 +573,8 @@
         <a class="lang-link" href="https://displave.com/en.html">English</a>
         <a
           class="btn-nav"
-          href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg"
-          >ダウンロード</a
+          href="https://github.com/JIROMO/Displave#development"
+          >導入手順</a
         >
       </div>
     </nav>
@@ -587,8 +587,8 @@
       <div class="hero-actions">
         <a
           class="btn-primary"
-          href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg"
-          >Mac 版をダウンロード</a
+          href="https://github.com/JIROMO/Displave#development"
+          >Swift 版をビルド</a
         >
         <a class="btn-secondary" href="#usage">使い方を見る</a>
       </div>
@@ -629,21 +629,21 @@
         </div>
         <div class="feature-card">
           <div class="feature-icon">◫</div>
-          <h3>重なり順も再現</h3>
+          <h3>Swift ネイティブ</h3>
           <p>
-            位置・サイズだけでなく、ウィンドウの前後の順序も保存・再現します。
+            Swift と AppKit で作られた、macOS 専用のメニューバーアプリです。
           </p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">⌘</div>
-          <h3>キーボードショートカット</h3>
-          <p><kbd>⌘⇧S</kbd> を押すだけで現在の配置を保存できます。</p>
+          <h3>メニューショートカット</h3>
+          <p><kbd>⌘⇧S</kbd> で配置を保存するメニューショートカットです（グローバルキーではありません）。</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">◑</div>
-          <h3>マルチディスプレイ</h3>
+          <h3>日本語・英語に対応</h3>
           <p>
-            どのディスプレイにあるかも記録するため、複数画面でも正確に再現します。
+            OS の優先言語に合わせ、日本語または英語のメニューを表示します。
           </p>
         </div>
         <div class="feature-card">
@@ -666,8 +666,7 @@
             <div class="step-body">
               <h3>インストール</h3>
               <p>
-                DMG をダウンロードして開き、Displave
-                をアプリケーションフォルダへドラッグします。起動するとメニューバーにアイコンが表示されます。
+                GitHub の手順に従い、Xcode で Swift 版をビルドします。生成した Displave.app をアプリケーションフォルダへコピーして開くと、メニューバーにアイコンが表示されます。
               </p>
               <div class="tip">
                 <span class="tip-icon">ℹ</span
@@ -788,24 +787,25 @@
         <p class="section-label">動作環境</p>
         <div class="req-tags">
           <span class="req-tag">macOS 13 Ventura 以降</span>
-          <span class="req-tag">Apple Silicon</span>
+          <span class="req-tag">Xcode（ビルド用）</span>
           <span class="req-tag">アクセシビリティ権限</span>
         </div>
       </div>
     </section>
 
     <section class="cta-section" id="download">
+      <p>現在の Swift 版は、開いているウィンドウをアプリ名・タイトルで照合し、位置とサイズを復元します。閉じたウィンドウの再作成・前後関係の復元・画面構成変更への追従は未対応です。既存の v0.1.0 配布物は旧 Electron 版です。</p>
       <h2>ワークスペースを取り戻そう。</h2>
-      <p>無料。アカウント不要。</p>
+      <p>ソースコードを公開中。Swift 版は Xcode でローカルビルドできます。</p>
       <a
         class="btn-primary"
-        href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg"
+        href="https://github.com/JIROMO/Displave#development"
         style="font-size: 15px; padding: 13px 30px"
       >
-        Displave をダウンロード
+        Swift 版の導入手順
       </a>
       <p class="cta-meta">
-        v0.1.0 &nbsp;·&nbsp; macOS &nbsp;·&nbsp; Apple Silicon
+        Swift / AppKit &nbsp;·&nbsp; macOS 13+ &nbsp;·&nbsp; Xcode
       </p>
     </section>
 
@@ -815,8 +815,8 @@
         <a href="https://github.com/JIROMO/Displave">GitHub</a>
         <a href="#usage">使い方</a>
         <a
-          href="https://github.com/JIROMO/Displave/releases/download/v0.1.0/Displave-0.1.0-arm64.dmg"
-          >ダウンロード</a
+          href="https://github.com/JIROMO/Displave#development"
+          >導入手順</a
         >
         <a href="https://displave.com/en.html">English</a>
       </nav>
