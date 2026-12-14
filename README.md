@@ -1,8 +1,6 @@
 # Displave
 
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![release](https://img.shields.io/github/v/release/JIROMO/Displave)](https://github.com/JIROMO/Displave/releases)
-[![downloads](https://img.shields.io/github/downloads/JIROMO/Displave/total)](https://github.com/JIROMO/Displave/releases)
 [![website](https://img.shields.io/badge/website-displave.com-blue)](https://displave.com)
 [![docs](https://img.shields.io/badge/docs-日本語-lightgrey)](https://displave.com)
 [![docs](https://img.shields.io/badge/docs-English-lightgrey)](https://displave.com/en.html)
@@ -15,30 +13,31 @@ Displave is a native Swift / AppKit macOS menu bar app that saves and restores w
 
 ## Features
 
-- **Save any layout** — Capture the position and size of every open window with one click
-- **Apply instantly** — Windows snap back to exactly where you left them
-- **Menu shortcut** — `⌘⇧S` (not a global hotkey)
+- **Save a layout** — Save the positions and sizes of visible apps’ windows as a named layout
+- **Apply a layout** — Restore the positions and sizes of open windows whose app names and titles match
+- **Menu shortcut** — Press `⌘⇧S` while the Displave menu is open
 - **Language** — Japanese for Japanese macOS preferred language; English otherwise (restart after changing language)
 - **Menu bar only** — No dock icon, no distractions
 
 ## Requirements
 
 - macOS 13 Ventura or later
-- Apple Silicon
-- Accessibility permission
-- Xcode with macOS SDK to build
+- Accessibility and System Events automation permissions
+- Apple Silicon or Intel
 
-## Download
+## Distribution
 
-Existing v0.1.0 releases contain the old Electron version. Build the Swift version below.
+Download the [Swift v0.2.0 universal DMG](https://github.com/JIROMO/Displave/releases/download/v0.2.0/Displave-0.2.0-universal.dmg) or [build from source](#development). Apple has not notarized this release, and macOS may block the first launch. See the [v0.2.0 release notes](https://github.com/JIROMO/Displave/releases/tag/v0.2.0) for details.
+
+The [v0.1.0 release](https://github.com/JIROMO/Displave/releases/tag/v0.1.0) contains the legacy Electron DMG for Apple Silicon.
 
 ## Usage
 
-1. **Install** — Build below and copy the resulting Displave.app to Applications
-2. **Grant permission** — System Settings → Privacy & Security → Accessibility → enable Displave
-3. **Save a layout** — Arrange your windows, then click the menu bar icon → **Save Layout** (or `⌘⇧S`)
+1. **Install** — Open the DMG and drag Displave.app to Applications
+2. **Grant permission** — System Settings → Privacy & Security → Accessibility → enable Displave. Allow System Events automation when prompted
+3. **Save a layout** — Arrange your windows, then click the menu bar icon → **Save Layout** → enter a name → **Save**
 4. **Apply a layout** — Click the menu bar icon → hover over a saved layout → **Apply**
-5. **Delete a layout** — Hover over a layout → **Delete**
+5. **Delete a layout** — Hover over a layout → **Delete** to remove it immediately
 
 ## Development
 

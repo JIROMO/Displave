@@ -573,8 +573,8 @@
         <a class="lang-link" href="https://displave.com/en.html">English</a>
         <a
           class="btn-nav"
-          href="https://github.com/JIROMO/Displave#development"
-          >導入手順</a
+          href="https://github.com/JIROMO/Displave/releases/download/v0.2.0/Displave-0.2.0-universal.dmg"
+          >ダウンロード</a
         >
       </div>
     </nav>
@@ -587,12 +587,12 @@
       <div class="hero-actions">
         <a
           class="btn-primary"
-          href="https://github.com/JIROMO/Displave#development"
-          >Swift 版をビルド</a
+          href="https://github.com/JIROMO/Displave/releases/download/v0.2.0/Displave-0.2.0-universal.dmg"
+          >Mac 版をダウンロード</a
         >
         <a class="btn-secondary" href="#usage">使い方を見る</a>
       </div>
-      <p class="hero-meta">macOS 13 Ventura 以降 &nbsp;·&nbsp; Apple Silicon</p>
+      <p class="hero-meta">macOS 13 Ventura 以降</p>
     </section>
 
     <div class="icon-wrap">
@@ -617,14 +617,14 @@
           <div class="feature-icon">⊞</div>
           <h3>レイアウトを保存</h3>
           <p>
-            メニューバーからワンクリックで、すべてのウィンドウの位置とサイズを記録します。
+            メニューバーから、表示中のアプリのウィンドウの位置とサイズを名前付きで保存できます。
           </p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">↩</div>
-          <h3>瞬時に適用</h3>
+          <h3>レイアウトを適用</h3>
           <p>
-            保存したレイアウトを選ぶだけで、ウィンドウが元の位置に自動で戻ります。
+            アプリ名とタイトルが一致するウィンドウの位置とサイズを復元します。
           </p>
         </div>
         <div class="feature-card">
@@ -637,7 +637,7 @@
         <div class="feature-card">
           <div class="feature-icon">⌘</div>
           <h3>メニューショートカット</h3>
-          <p><kbd>⌘⇧S</kbd> で配置を保存するメニューショートカットです（グローバルキーではありません）。</p>
+          <p><kbd>⌘⇧S</kbd> はメニューを開いているときに使えます。</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">◑</div>
@@ -666,12 +666,12 @@
             <div class="step-body">
               <h3>インストール</h3>
               <p>
-                GitHub の手順に従い、Xcode で Swift 版をビルドします。生成した Displave.app をアプリケーションフォルダへコピーして開くと、メニューバーにアイコンが表示されます。
+                ダウンロードした DMG を開き、Displave.app をアプリケーションフォルダへドラッグします。Displave を起動すると、メニューバーにアイコンが表示されます。
               </p>
               <div class="tip">
                 <span class="tip-icon">ℹ</span
                 ><span
-                  >初回起動時にアクセシビリティ権限の付与を求めるダイアログが表示されます。「システム設定を開く」をクリックして権限を有効にしてください。</span
+                  >初回起動時にアクセシビリティ権限の付与を求めるダイアログが表示されます。システム設定で Displave を許可し、System Events の操作許可を求められたら許可してください。</span
                 >
               </div>
             </div>
@@ -693,9 +693,9 @@
                   </p>
                 </div>
                 <div class="perm-card">
-                  <h4>収集するデータ</h4>
+                  <h4>レイアウトに保存する情報</h4>
                   <p>
-                    ウィンドウの位置・サイズ・アプリ名のみ。個人データは一切取得しません。
+                    アプリ名、ウィンドウタイトル、位置、サイズを Mac 上のレイアウトファイルに保存します。
                   </p>
                 </div>
               </div>
@@ -708,8 +708,7 @@
               <p>
                 ウィンドウを好みの配置に並べたら、メニューバーの Displave
                 アイコンをクリックして
-                <strong>Save Layout</strong> を選択。または
-                <kbd>⌘⇧S</kbd> でも保存できます。
+                <strong>配置を保存</strong> を選び、レイアウト名を入力して保存します。
               </p>
               <div class="tip">
                 <span class="tip-icon">💡</span
@@ -725,8 +724,7 @@
               <h3>レイアウトを適用する</h3>
               <p>
                 メニューバーのアイコンをクリックし、保存済みのレイアウト名にカーソルを合わせて
-                <strong>Apply</strong>
-                をクリック。アプリが起動していない場合は自動で起動します。
+                <strong>適用</strong> をクリックします。
               </p>
             </div>
           </div>
@@ -736,8 +734,7 @@
               <h3>レイアウトを削除する</h3>
               <p>
                 レイアウト名にカーソルを合わせて
-                <strong>Delete</strong>
-                をクリック。確認ダイアログが表示されます。
+                <strong>削除</strong> をクリックすると、その場でレイアウトが削除されます。
               </p>
             </div>
           </div>
@@ -758,28 +755,26 @@
         <div class="faq-item">
           <h4>適用時にアプリが起動していない場合は？</h4>
           <p>
-            Displave
-            が自動でアプリを起動し、起動後にウィンドウの位置を設定します。
+            適用前に、対象のアプリとウィンドウを開いてください。
           </p>
         </div>
         <div class="faq-item">
           <h4>Slack などタイトルが変わるアプリでも動きますか？</h4>
           <p>
-            はい。アプリ名を基準にウィンドウを特定するため、動的なタイトル変化は問題ありません。
+            保存時と同じタイトルのウィンドウが復元対象です。タイトルが変わった場合は、現在の配置を新しいレイアウトとして保存してください。
           </p>
         </div>
         <div class="faq-item">
-          <h4>Intel Mac でも使えますか？</h4>
+          <h4>ディスプレイ構成が変わった場合は？</h4>
           <p>
-            現在のビルドは Apple Silicon 向けです。Intel 版が必要な場合は GitHub
-            からソースをビルドしてください。
+            保存時の座標をそのまま使うため、ディスプレイの台数や配置が変わった場合は、その構成でレイアウトを保存し直してください。
           </p>
         </div>
         <div class="faq-item">
           <h4>表示言語を変えるには？</h4>
           <p>
             macOS
-            のシステム言語設定を自動で読み取ります。日本語設定なら日本語、それ以外は英語で表示されます。
+            の優先言語に従います。最優先が日本語の場合は日本語、それ以外は英語です。設定変更後は Displave を起動し直してください。
           </p>
         </div>
       </div>
@@ -787,25 +782,24 @@
         <p class="section-label">動作環境</p>
         <div class="req-tags">
           <span class="req-tag">macOS 13 Ventura 以降</span>
-          <span class="req-tag">Xcode（ビルド用）</span>
+          <span class="req-tag">Apple Silicon / Intel</span>
           <span class="req-tag">アクセシビリティ権限</span>
         </div>
       </div>
     </section>
 
     <section class="cta-section" id="download">
-      <p>現在の Swift 版は、開いているウィンドウをアプリ名・タイトルで照合し、位置とサイズを復元します。閉じたウィンドウの再作成・前後関係の復元・画面構成変更への追従は未対応です。既存の v0.1.0 配布物は旧 Electron 版です。</p>
-      <h2>ワークスペースを取り戻そう。</h2>
-      <p>ソースコードを公開中。Swift 版は Xcode でローカルビルドできます。</p>
+      <h2>Displave をダウンロード</h2>
+      <p>Swift 版 v0.2.0 は Apple の公証を受けていないため、macOS が初回起動をブロックする場合があります。</p>
       <a
         class="btn-primary"
-        href="https://github.com/JIROMO/Displave#development"
+        href="https://github.com/JIROMO/Displave/releases/download/v0.2.0/Displave-0.2.0-universal.dmg"
         style="font-size: 15px; padding: 13px 30px"
       >
-        Swift 版の導入手順
+        v0.2.0 の DMG をダウンロード
       </a>
       <p class="cta-meta">
-        Swift / AppKit &nbsp;·&nbsp; macOS 13+ &nbsp;·&nbsp; Xcode
+        macOS 13 以降 &nbsp;·&nbsp; Apple Silicon / Intel &nbsp;·&nbsp; <a href="https://github.com/JIROMO/Displave/releases/tag/v0.2.0">リリースノート</a>
       </p>
     </section>
 
@@ -813,10 +807,11 @@
       <p>© JIROMO · Displave</p>
       <nav class="footer-links">
         <a href="https://github.com/JIROMO/Displave">GitHub</a>
+        <a href="https://github.com/JIROMO/Displave#development">ソースからビルド</a>
         <a href="#usage">使い方</a>
         <a
-          href="https://github.com/JIROMO/Displave#development"
-          >導入手順</a
+          href="https://github.com/JIROMO/Displave/releases/download/v0.2.0/Displave-0.2.0-universal.dmg"
+          >ダウンロード</a
         >
         <a href="https://displave.com/en.html">English</a>
       </nav>

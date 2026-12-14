@@ -524,8 +524,8 @@
         <a class="lang-link" href="https://displave.com">日本語</a>
         <a
           class="btn-nav"
-          href="https://github.com/JIROMO/Displave#development"
-          >Build from Source</a
+          href="https://github.com/JIROMO/Displave/releases/download/v0.2.0/Displave-0.2.0-universal.dmg"
+          >Download</a
         >
       </div>
     </nav>
@@ -539,13 +539,13 @@
       <div class="hero-actions">
         <a
           class="btn-primary"
-          href="https://github.com/JIROMO/Displave#development"
-          >Build for Mac</a
+          href="https://github.com/JIROMO/Displave/releases/download/v0.2.0/Displave-0.2.0-universal.dmg"
+          >Download for Mac</a
         >
         <a class="btn-secondary" href="#usage">See how it works</a>
       </div>
       <p class="hero-meta">
-        macOS 13 Ventura or later &nbsp;·&nbsp; Apple Silicon
+        macOS 13 Ventura or later
       </p>
     </section>
 
@@ -569,17 +569,16 @@
       <div class="features-grid">
         <div class="feature-card">
           <div class="feature-icon">⊞</div>
-          <h3>Save Any Layout</h3>
+          <h3>Save a Layout</h3>
           <p>
-            Capture position and size of every open window with a single click.
+            Save the positions and sizes of visible apps’ windows as a named layout.
           </p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">↩</div>
-          <h3>Apply Instantly</h3>
+          <h3>Apply a Layout</h3>
           <p>
-            Select a layout and every window snaps back to exactly where you
-            left it.
+            Restore the positions and sizes of open windows whose app names and titles match.
           </p>
         </div>
         <div class="feature-card">
@@ -592,7 +591,7 @@
         <div class="feature-card">
           <div class="feature-icon">⌘</div>
           <h3>Menu Shortcut</h3>
-          <p>Use <kbd>⌘⇧S</kbd> in the menu to save (not a global hotkey).</p>
+          <p>Press <kbd>⌘⇧S</kbd> while the Displave menu is open.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">◑</div>
@@ -621,7 +620,7 @@
             <div class="step-body">
               <h3>Install</h3>
               <p>
-                Build the Swift app with Xcode using the GitHub instructions. Copy Displave.app to Applications and launch it. Allow Accessibility and System Events automation when prompted.
+                Open the downloaded DMG, drag Displave.app to Applications, and launch it. Allow Accessibility and System Events automation when prompted.
               </p>
               <div class="tip">
                 <span class="tip-icon">ℹ</span
@@ -650,10 +649,9 @@
                   </p>
                 </div>
                 <div class="perm-card">
-                  <h4>What is collected</h4>
+                  <h4>What the layout stores</h4>
                   <p>
-                    Only window position, size, and app name. No screen content
-                    or personal data.
+                    App names, window titles, positions, and sizes are saved in a layout file on your Mac.
                   </p>
                 </div>
               </div>
@@ -665,7 +663,7 @@
               <h3>Save the current layout</h3>
               <p>
                 Arrange your windows, then click the Displave icon →
-                <strong>Save Layout</strong>. Or press <kbd>⌘⇧S</kbd>.
+                <strong>Save Layout</strong>. Enter a name and click <strong>Save</strong>.
               </p>
               <div class="tip">
                 <span class="tip-icon">💡</span
@@ -682,8 +680,7 @@
               <h3>Apply a layout</h3>
               <p>
                 Click the menu bar icon, hover over a saved layout, and click
-                <strong>Apply</strong>. If an app isn't running, Displave
-                launches it automatically.
+                <strong>Apply</strong>.
               </p>
             </div>
           </div>
@@ -692,8 +689,7 @@
             <div class="step-body">
               <h3>Delete a layout</h3>
               <p>
-                Hover over a layout and click <strong>Delete</strong>. A
-                confirmation dialog will appear.
+                Hover over a layout and click <strong>Delete</strong> to remove it immediately.
               </p>
             </div>
           </div>
@@ -714,27 +710,24 @@
         </div>
         <div class="faq-item">
           <h4>What if an app isn't open when I apply a layout?</h4>
-          <p>Displave launches it automatically, then positions its windows.</p>
+          <p>Open the app and its windows before applying the layout.</p>
         </div>
         <div class="faq-item">
           <h4>Does it work with apps like Slack that change their title?</h4>
           <p>
-            Yes. Displave identifies windows by app name, so dynamic titles
-            aren't a problem.
+            Displave matches the saved window title. If the title changed, save the current arrangement as a new layout.
           </p>
         </div>
         <div class="faq-item">
-          <h4>Is an Intel build available?</h4>
+          <h4>What happens if my display setup changes?</h4>
           <p>
-            The current release is Apple Silicon only. Clone the repo and build
-            from source for Intel.
+            Displave uses the saved coordinates. Save a layout for the new display setup.
           </p>
         </div>
         <div class="faq-item">
           <h4>How do I change the display language?</h4>
           <p>
-            Displave reads your macOS system language automatically — Japanese
-            or English.
+            Displave displays its menus in Japanese when that is your first preferred macOS language, and in English otherwise. Relaunch Displave after changing the setting.
           </p>
         </div>
       </div>
@@ -742,24 +735,23 @@
         <p class="section-label">Requirements</p>
         <div class="req-tags">
           <span class="req-tag">macOS 13 Ventura or later</span>
-          <span class="req-tag">Xcode (for building)</span>
+          <span class="req-tag">Apple Silicon / Intel</span>
           <span class="req-tag">Accessibility permission</span>
         </div>
       </div>
     </section>
 
     <section class="cta-section" id="download">
-      <p>The Swift version restores open windows by app name and title. Reopening closed windows, restoring stacking order, and adapting to display changes are not supported. Existing v0.1.0 downloads are the old Electron version.</p>
-      <h2>Ready to reclaim your workspace?</h2>
-      <p>Free download. No account required.</p>
+      <h2>Download Displave</h2>
+      <p>Swift v0.2.0 has not been notarized by Apple. macOS may block the first launch.</p>
       <a
         class="btn-primary"
-        href="https://github.com/JIROMO/Displave#development"
+        href="https://github.com/JIROMO/Displave/releases/download/v0.2.0/Displave-0.2.0-universal.dmg"
         style="font-size: 15px; padding: 13px 30px"
-        >Build Displave</a
+        >Download v0.2.0 DMG</a
       >
       <p class="cta-meta">
-        Swift / AppKit &nbsp;·&nbsp; macOS 13+ &nbsp;·&nbsp; Xcode
+        macOS 13+ &nbsp;·&nbsp; Apple Silicon / Intel &nbsp;·&nbsp; <a href="https://github.com/JIROMO/Displave/releases/tag/v0.2.0">Release notes</a>
       </p>
     </section>
 
